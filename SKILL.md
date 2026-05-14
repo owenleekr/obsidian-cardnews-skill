@@ -17,9 +17,18 @@ description: 옵시디언 미션 제출(.md)을 1080×1080 인스타 카드뉴�
 **입력**: 옵시디언 미션 제출 마크다운 파일 1개
 - 예: `02_mission/1주차_0510/5조/5조_오웬_1주차_submit.md`
 
-**출력 (같은 폴더에 2개 파일)**:
+**출력 (vault의 `05_카드뉴스/{N}주차/{X}조/` 폴더에 2개 파일)**:
 1. `{원본이름}_cardnews.html` — 자립형 8장 캐러셀 (base64 인라인, 어디서든 동작)
 2. `{원본이름}_cardnews.md` — 옵시디언 노트 (frontmatter + 인스타 캡션 + 슬라이드 카피 + 체크리스트)
+
+예시:
+```
+입력:  02_mission/1주차_0510/5조/5조_오웬_1주차_submit.md
+출력:  05_카드뉴스/1주차/5조/5조_오웬_1주차_cardnews.html
+       05_카드뉴스/1주차/5조/5조_오웬_1주차_cardnews.md
+```
+
+폴더가 없으면 자동 생성 (`mkdir -p`).
 
 ---
 
@@ -41,9 +50,47 @@ description: 옵시디언 미션 제출(.md)을 1080×1080 인스타 카드뉴�
 - 조: `5조`
 - 이름: `오웬`
 
+**출력 경로 계산**:
+- 출력 디렉토리: `{vault}/05_카드뉴스/{N}주차/{X}조/`
+- 디렉토리 없으면 `mkdir -p` 로 자동 생성
+
 > 경로 컨벤션이 다르면 사용자에게 메타데이터를 직접 확인받는다.
 
-### 2단계 · 콘텐츠 추출
+### 2단계 · 본인 캐릭터 확인 / 등록
+
+캐릭터(마스코트) 관리는 `{vault}/05_카드뉴스/.cardnews-mascots.json` 파일에서 한다.
+
+```json
+{
+  "오웬": "_mascots/오웬.png",
+  "비비안": "_mascots/비비안.png"
+}
+```
+
+**절차**:
+
+1. `.cardnews-mascots.json` 파일이 있으면 읽고, 본인 이름(1단계에서 파싱)이 키로 등록되어 있는지 확인
+2. **이미 등록**되어 있으면 → 해당 PNG 경로 사용 (다음 단계 진행)
+3. **등록 안 됨** → 사용자에게 물어본다:
+
+   ```
+   {이름}님의 개인 캐릭터가 아직 등록 안 됐어요.
+   sponge-dressup (https://sponge-dressup.vercel.app) 에서 만든 캐릭터 PNG 파일 경로를 알려주세요.
+   
+   예: ~/Downloads/sponge-OWEN.png
+   ```
+
+4. 사용자가 경로 알려주면:
+   - 해당 PNG를 `{vault}/05_카드뉴스/_mascots/{이름}.png` 로 복사 (`cp` 명령)
+   - `.cardnews-mascots.json` 에 `"이름": "_mascots/이름.png"` 추가 (없으면 파일 새로 생성)
+   - 메시지: "{이름}님 캐릭터 등록 완료. 다음부터 자동으로 사용됩니다."
+
+5. 이제 본인 캐릭터 PNG 경로가 확정됨 → 다음 단계로
+
+> 캐릭터 PNG가 없으면(예: sponge-dressup 못 만든 경우): 기본 캐릭터(`{skill_root}/assets/mascots/mascot-blue.png`) 사용.
+> 사용자가 "기본으로 진행"이라고 하면 등록 단계 건너뛰고 기본 캐릭터로.
+
+### 3단계 · 콘텐츠 추출
 
 submit.md를 읽고 다음을 뽑는다:
 
@@ -56,7 +103,7 @@ submit.md를 읽고 다음을 뽑는다:
 
 > 길이가 짧으면 (10바이트 이하) 사용자에게 알리고 종료.
 
-### 3단계 · 8장 표준 플로우 매핑
+### 4단계 · 8장 표준 플로우 매핑
 
 ```
 1. Hero (white)    — 질문형 후킹 + 첫 인상
@@ -77,7 +124,7 @@ submit.md를 읽고 다음을 뽑는다:
 - 4번에서 깐 컨텍스트(예: 시간·장소)를 8번 CTA에서 **콜백**
 - `.hl` (옐로우 박스 강조)는 슬라이드당 1개만, 핵심 단어에
 
-### 4단계 · 카피 초안 테이블 출력
+### 5단계 · 카피 초안 테이블 출력
 
 사용자에게 다음 형식으로 보여준다:
 
@@ -96,34 +143,30 @@ submit.md를 읽고 다음을 뽑는다:
 
 그리고 묻는다: **"이 흐름·카피 OK? 수정할 슬라이드 있으면 알려줘."**
 
-### 5단계 · 카피 검토 루프
+### 6단계 · 카피 검토 루프
 
 사용자가 수정 요청하면 ("3번 더 짧게", "Quote 톤 부드럽게") 해당 슬라이드만 다시 제안.
-"OK", "좋아", "진행" 등 승인 신호 받으면 6단계로.
+"OK", "좋아", "진행" 등 승인 신호 받으면 7단계로.
 
-### 6단계 · HTML 생성 (자립형)
+### 7단계 · HTML 생성 (자립형)
 
-이 스킬의 assets를 읽어 HTML에 인라인으로 박는다.
+이 스킬의 assets + 2단계에서 확정된 본인 캐릭터 PNG를 읽어 HTML에 인라인으로 박는다.
 
 **스킬 경로** (기본): `~/.claude/skills/obsidian-cardnews-skill/`
 
 읽어야 할 파일:
 - `assets/design-system.css` — 전체 CSS
-- `assets/mascots/mascot-purple.png` — base64로 인코딩
-- `assets/mascots/mascot-blue.png` — base64로 인코딩
-- `assets/mascots/mascot-orange.png` — base64로 인코딩 (이번 8장 표준엔 미사용)
-- `assets/mascots/mascot-red.png` — base64로 인코딩 (이번 8장 표준엔 미사용)
+- **2단계에서 확정된 본인 캐릭터 PNG** — base64로 인코딩 (예: `{vault}/05_카드뉴스/_mascots/오웬.png`)
 
-> 4개 다 base64 변수로 정의해두면 다른 색 변주에도 사용 가능. 표준은 Purple/Blue 2개만.
+> 더 이상 Purple/Blue/Orange/Red 4색 마스코트는 사용하지 않는다. **본인 캐릭터 1종만** 사용.
 
 Bash 명령으로 base64 변환:
 ```bash
-SKILL=~/.claude/skills/obsidian-cardnews-skill
-python3 - << 'EOF'
+MASCOT_PATH="{2단계에서 확정된 PNG 경로}"
+python3 - << EOF
 import base64
-for c in ['purple','blue','orange','red']:
-    with open(f'{SKILL}/assets/mascots/mascot-{c}.png','rb') as f:
-        print(f'--mascot-{c}: url("data:image/png;base64,'+base64.b64encode(f.read()).decode()+'");')
+with open("$MASCOT_PATH",'rb') as f:
+    print('--mascot-self: url("data:image/png;base64,'+base64.b64encode(f.read()).decode()+'");')
 EOF
 ```
 
@@ -152,10 +195,17 @@ EOF
 </html>
 ```
 
-### 7단계 · 각 슬라이드 템플릿
+### 8단계 · 각 슬라이드 템플릿
 
 **공통**: 모든 슬라이드는 `.brand` (상단 좌측) + `.foot` (하단) 포함.
-**마스코트**: 슬라이드 1, 2, 7, 8에만 (앞 2장 + 뒤 2장). 색은 Purple(1,7) → Blue(2,8). 3·4·5·6은 `<div class="foot no-mascot">`.
+**마스코트**: 슬라이드 1, 2, 7, 8에만 (앞 2장 + 뒤 2장). **모두 본인 캐릭터(`self` 클래스)** 사용. 3·4·5·6은 `<div class="foot no-mascot">`.
+
+CSS 추가:
+```css
+.foot .mascot.self { background-image: var(--mascot-self); }
+```
+
+각 슬라이드의 `<div class="mascot self"></div>` 로 호출.
 
 #### Hero (Slide 1, 4)
 ```html
@@ -168,7 +218,7 @@ EOF
   </h1>
   <div class="sub">{보조 설명}</div>
   <div class="foot">
-    <div class="mascot {color}"></div>
+    <div class="mascot self"></div>
     <div class="byline">{조} · {이름}</div>
   </div>
 </section>
@@ -187,7 +237,10 @@ EOF
     <!-- 1~2개 figure -->
   </div>
   <div class="footnote">{출처/맥락}</div>
-  <div class="foot">{mascot blue + byline}</div>
+  <div class="foot">
+    <div class="mascot self"></div>
+    <div class="byline">{조} · {이름}</div>
+  </div>
 </section>
 ```
 
@@ -249,13 +302,16 @@ EOF
   <h2 class="title">{질문형 메인} <span class="hl">{강조}</span></h2>
   <div class="sub">{보조 설명}</div>
   <div class="hint">{작게, 다음 단계 예고}</div>
-  <div class="foot">{mascot blue + byline}</div>
+  <div class="foot">
+    <div class="mascot self"></div>
+    <div class="byline">{조} · {이름}</div>
+  </div>
 </section>
 ```
 
-### 8단계 · 옵시디언 노트 생성
+### 9단계 · 옵시디언 노트 생성
 
-같은 폴더에 `{원본이름}_cardnews.md` 생성. 구조:
+`{vault}/05_카드뉴스/{N}주차/{X}조/{원본이름}_cardnews.md` 생성. 구조:
 
 ```markdown
 ---
@@ -280,7 +336,7 @@ status: draft
 {8장 흐름을 풀어쓴 캡션 + 해시태그}
 
 ## 슬라이드 카피 (편집용)
-{각 슬라이드별 카피 — 4단계 테이블 풀어 쓰기}
+{각 슬라이드별 카피 — 5단계 테이블 풀어 쓰기}
 
 ## 스토리 흐름
 {1→6 질문→답 회수, 4→8 콜백 구조 설명}
@@ -296,7 +352,7 @@ status: draft
 - [ ] 발행 후 본인 기록처에 링크 추가
 ```
 
-### 9단계 · 결과 안내
+### 10단계 · 결과 안내
 
 생성한 두 파일 경로를 보여주고:
 - HTML은 더블클릭으로 브라우저에서 보임

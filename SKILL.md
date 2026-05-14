@@ -309,7 +309,16 @@ CSS 추가:
 </section>
 ```
 
-### 9단계 · 옵시디언 노트 생성
+### 9단계 · 8장 슬라이드 PNG 렌더링 + base64 인라인 임베드
+
+HTML의 각 `<section class="slide">` 를 Puppeteer 등으로 1080×1080 PNG로 렌더하되, **별도 파일로 저장하지 말고 base64 문자열로 메모리에서 처리**한다.
+
+각 슬라이드 PNG → base64 → 다음 단계에서 `.md`에 인라인으로 삽입.
+
+> **중요**: `cardnews-slide-1.png` ~ `cardnews-slide-8.png` 같은 **개별 PNG 파일을 디스크에 저장하지 않는다**. 폴더가 어지러워짐.
+> 출력 디렉토리에는 최종적으로 **`{원본이름}_cardnews.html` + `{원본이름}_cardnews.md` 2개 파일만** 남는다.
+
+### 10단계 · 옵시디언 노트 생성
 
 `{vault}/05_카드뉴스/{N}주차/{X}조/{원본이름}_cardnews.md` 생성. 구조:
 
@@ -328,9 +337,19 @@ status: draft
 
 # {N}주차 카드뉴스 — {이름}
 
-> 캐러셀은 같은 폴더의 `{원본이름}_cardnews.html` 파일을 브라우저로 열어 확인.
+> 원본 HTML: 같은 폴더의 `{원본이름}_cardnews.html` (브라우저로 열어 확인).
+> 아래는 8장 PNG 미리보기 (1080×1080, base64 인라인). 인스타 캐러셀 업로드 시 우클릭 → 이미지 저장.
 
-<iframe src="{원본이름}_cardnews.html" width="100%" height="800" style="border:0"></iframe>
+![slide-1](data:image/png;base64,<9단계의 슬라이드 1 base64>)
+![slide-2](data:image/png;base64,<9단계의 슬라이드 2 base64>)
+![slide-3](data:image/png;base64,<9단계의 슬라이드 3 base64>)
+![slide-4](data:image/png;base64,<9단계의 슬라이드 4 base64>)
+![slide-5](data:image/png;base64,<9단계의 슬라이드 5 base64>)
+![slide-6](data:image/png;base64,<9단계의 슬라이드 6 base64>)
+![slide-7](data:image/png;base64,<9단계의 슬라이드 7 base64>)
+![slide-8](data:image/png;base64,<9단계의 슬라이드 8 base64>)
+
+---
 
 ## 캡션 (인스타그램 본문용)
 {8장 흐름을 풀어쓴 캡션 + 해시태그}
@@ -347,17 +366,19 @@ status: draft
 ## 발행 체크리스트
 - [ ] (필요시) 5번 Split에 다른 사람 언급되면 양해 구함
 - [ ] 본인 인스타 핸들 · 해시태그 조정
-- [ ] HTML → PNG 8장 추출 (브라우저 우클릭 또는 Puppeteer)
-- [ ] 인스타 캐러셀 업로드
+- [ ] 인스타 캐러셀 업로드 (위 8장 이미지 우클릭 → 저장 → 인스타 업로드)
 - [ ] 발행 후 본인 기록처에 링크 추가
 ```
 
-### 10단계 · 결과 안내
+> 결과: .md 파일이 약 400~500KB가 됨 (8개 PNG base64 포함). 옵시디언에서 정상 렌더.
 
-생성한 두 파일 경로를 보여주고:
-- HTML은 더블클릭으로 브라우저에서 보임
-- .md는 옵시디언에서 열어 카피/캡션 편집 가능
-- Do/Don't 체크 결과 요약 (통과 / 실패 항목)
+### 11단계 · 결과 안내
+
+생성한 **두 파일 경로**를 보여주고:
+- `{원본이름}_cardnews.html` — 자립형 캐러셀, 브라우저로 열기
+- `{원본이름}_cardnews.md` — 옵시디언 노트, 8장 인라인 미리보기 + 캡션 + 체크리스트
+- 폴더에 다른 파일(개별 PNG 등) 없는지 재확인
+- Do/Don't 체크 결과 요약
 - 5번 Split에 다른 멤버 언급 있으면 양해 구할 사람 안내
 
 ---
